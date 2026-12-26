@@ -7,21 +7,24 @@
     enable = true;
     colorScheme = "dark";
     theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
-    iconTheme = { name = "Papirus-Dark"; package = pkgs.papirus-icon-theme; };
-    cursorTheme = { name = "Bibata-Modern-Classic"; package = pkgs.bibata-cursors; size = 24; };
+    iconTheme = { name = "WhiteSur-dark"; package = pkgs.whitesur-icon-theme; };
+    cursorTheme = { name = "GoogleDot-Black"; package = pkgs.google-cursor; size = 24; };
     gtk3.extraConfig.gtk-application-prefer-dark-theme = 1;
-    gtk4.extraConfig.gtk-application-prefer-dark-theme = 1;
-    gtk3.extraCss = ''@import url("colors.css");'';
-    gtk4.extraCss = ''@import url("colors.css");'';
+    gtk3.extraCss = ''@import url("${config.home.homeDirectory}/.config/gtk-3.0/colors.css");'';
+    gtk4.extraCss = ''@import url("${config.home.homeDirectory}/.config/gtk-4.0/colors.css");'';
   };
 
 
-  dconf.settings."org/gnome/desktop/interface" = {
-    color-scheme = "prefer-dark";
-    gtk-theme = "adw-gtk3-dark";
-    icon-theme = "Papirus-Dark";
-    cursor-theme = "Bibata-Modern-Classic";
-  };
+dconf.settings."org/gnome/desktop/interface" = {
+  color-scheme = "prefer-dark";
+  # Убираем gtk-theme = "adw-gtk3-dark", чтобы libadwaita не ломала стили
+ # icon-theme = "WhiteSur-dark";
+  #cursor-theme = "GoogleDot-Black";
+  font-name = "Inter 11";
+  document-font-name = "Inter 11";
+  monospace-font-name = "JetBrainsMono Nerd Font 10";
+
+};
 
   # ── Qt / KDE ──
   # qt6ct красит Qt6; для Qt5-приложений запускай с QT_QPA_PLATFORMTHEME=qt5ct
@@ -34,6 +37,8 @@
     bibata-cursors
     qt6Packages.qt6ct
     libsForQt5.qt5ct
+    whitesur-icon-theme
+    google-cursor
   ];
 
   xdg.configFile = {
@@ -60,8 +65,10 @@
       output_path = '~/.config/gtk-3.0/colors.css'
 
       [templates.gtk4]
-      input_path = '~/.config/matugen/templates/gtk-colors.css'
+      input_path = '~/.config/matugen/templates/gtk4-colors.css'
       output_path = '~/.config/gtk-4.0/colors.css'
+      post_hook = 'nautilus -q || true'
+
 
       [templates.kdeglobals]
       input_path = '~/.config/matugen/templates/kdeglobals'
@@ -123,64 +130,96 @@
     # libadwaita (GTK4) + GTK3 named colors
 
     # 3. В шаблон gtk-colors.css добавляем :root для нового Nautilus (libadwaita)
+        # Шаблон для GTK3 (только @define-color)
+    # Шаблон для GTK3 (стиль macOS Pitch Black)
     "matugen/templates/gtk-colors.css".text = ''
-      /* Современный libadwaita (GTK 4.16+ / libadwaita 1.6+) */
-      :root {
-        --accent-color: {{colors.primary.default.hex}};
-        --accent-bg-color: {{colors.primary.default.hex}};
-        --accent-fg-color: {{colors.on_primary.default.hex}};
-        --window-bg-color: {{colors.surface.default.hex}};
-        --window-fg-color: {{colors.on_surface.default.hex}};
-        --view-bg-color: {{colors.surface.default.hex}};
-        --view-fg-color: {{colors.on_surface.default.hex}};
-        --headerbar-bg-color: {{colors.surface.default.hex}};
-        --headerbar-fg-color: {{colors.on_surface.default.hex}};
-        --headerbar-border-color: {{colors.outline.default.hex}};
-        --sidebar-bg-color: {{colors.surface_variant.default.hex}};
-        --sidebar-fg-color: {{colors.on_surface_variant.default.hex}};
-        --card-bg-color: {{colors.surface_variant.default.hex}};
-        --card-fg-color: {{colors.on_surface_variant.default.hex}};
-        --dialog-bg-color: {{colors.surface.default.hex}};
-        --dialog-fg-color: {{colors.on_surface.default.hex}};
-        --popover-bg-color: {{colors.surface_variant.default.hex}};
-        --popover-fg-color: {{colors.on_surface_variant.default.hex}};
-      }
-
-      /* Классический GTK3 / старый libadwaita */
       @define-color accent_color {{colors.primary.default.hex}};
       @define-color accent_bg_color {{colors.primary.default.hex}};
       @define-color accent_fg_color {{colors.on_primary.default.hex}};
-      @define-color window_bg_color {{colors.surface.default.hex}};
-      @define-color window_fg_color {{colors.on_surface.default.hex}};
-      @define-color view_bg_color {{colors.surface.default.hex}};
-      @define-color view_fg_color {{colors.on_surface.default.hex}};
-      @define-color headerbar_bg_color {{colors.surface.default.hex}};
-      @define-color headerbar_fg_color {{colors.on_surface.default.hex}};
-      @define-color headerbar_border_color {{colors.outline.default.hex}};
-      @define-color sidebar_bg_color {{colors.surface_variant.default.hex}};
-      @define-color sidebar_fg_color {{colors.on_surface_variant.default.hex}};
-      @define-color card_bg_color {{colors.surface_variant.default.hex}};
-      @define-color card_fg_color {{colors.on_surface_variant.default.hex}};
-      @define-color dialog_bg_color {{colors.surface.default.hex}};
-      @define-color dialog_fg_color {{colors.on_surface.default.hex}};
-      @define-color popover_bg_color {{colors.surface_variant.default.hex}};
-      @define-color popover_fg_color {{colors.on_surface_variant.default.hex}};
-      @define-color shade_color rgba(0, 0, 0, 0.36);
-      @define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+      @define-color window_bg_color #000000;
+      @define-color window_fg_color #f5f5f7;
+      @define-color view_bg_color #000000;
+      @define-color view_fg_color #f5f5f7;
+      @define-color headerbar_bg_color #0a0a0a;
+      @define-color headerbar_fg_color #f5f5f7;
+      @define-color headerbar_border_color rgba(255, 255, 255, 0.08);
+      @define-color sidebar_bg_color #0d0d0f;
+      @define-color sidebar_fg_color #e5e5ea;
+      @define-color card_bg_color #141416;
+      @define-color card_fg_color #f5f5f7;
+      @define-color dialog_bg_color #121214;
+      @define-color dialog_fg_color #f5f5f7;
+      @define-color popover_bg_color #18181b;
+      @define-color popover_fg_color #f5f5f7;
+      @define-color shade_color rgba(0, 0, 0, 0.7);
+      @define-color scrollbar_outline_color rgba(255, 255, 255, 0.15);
 
-      /* GTK3 */
       @define-color theme_bg_color @window_bg_color;
       @define-color theme_fg_color @window_fg_color;
       @define-color theme_base_color @view_bg_color;
       @define-color theme_text_color @view_fg_color;
       @define-color theme_selected_bg_color @accent_bg_color;
       @define-color theme_selected_fg_color @accent_fg_color;
-      @define-color insensitive_bg_color @window_bg_color;
-      @define-color insensitive_fg_color @sidebar_fg_color;
+      @define-color insensitive_bg_color #050505;
+      @define-color insensitive_fg_color #6e6e73;
       @define-color borders_color @headerbar_border_color;
-      @define-color theme_unfocused_bg_color @window_bg_color;
-      @define-color theme_unfocused_fg_color @window_fg_color;
+      @define-color theme_unfocused_bg_color #000000;
+      @define-color theme_unfocused_fg_color #f5f5f7;
     '';
+
+
+    # Шаблон для современного libadwaita / GTK 4.16+ (только :root)
+        # Шаблон для GTK4 / libadwaita (стиль macOS Pitch Black)
+    "matugen/templates/gtk4-colors.css".text = ''
+      :root {
+        /* Акцентные цвета из обоев (в духе macOS Accent Color) */
+        --accent-color: {{colors.primary.default.hex}};
+        --accent-bg-color: {{colors.primary.default.hex}};
+        --accent-fg-color: {{colors.on_primary.default.hex}};
+
+        /* Чисто чёрный основной фон (#000000) */
+        --window-bg-color: #000000;
+        --window-fg-color: #f5f5f7;
+        --view-bg-color: #000000;
+        --view-fg-color: #f5f5f7;
+
+        /* Верхняя панель и боковое меню (графитовый оттенок Apple) */
+        --headerbar-bg-color: #0a0a0a;
+        --headerbar-fg-color: #f5f5f7;
+        --headerbar-border-color: rgba(255, 255, 255, 0.08);
+        --headerbar-backdrop-color: #000000;
+
+        --sidebar-bg-color: #0d0d0f;
+        --sidebar-fg-color: #e5e5ea;
+        --sidebar-backdrop-color: #08080a;
+        --sidebar-border-color: rgba(255, 255, 255, 0.08);
+
+        /* Карточки, диалоги и всплывающие меню */
+        --card-bg-color: #141416;
+        --card-fg-color: #f5f5f7;
+        --dialog-bg-color: #121214;
+        --dialog-fg-color: #f5f5f7;
+        --popover-bg-color: #18181b;
+        --popover-fg-color: #f5f5f7;
+      }
+
+      /* Лёгкая стилизация под macOS (скругления и тонкие рамки) */
+      window, .background {
+        background-color: #000000;
+      }
+
+      popover > contents {
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+      }
+
+      button {
+        border-radius: 8px;
+      }
+    '';
+
+
     # KColorScheme для KDE/Qt (читается и kdeglobals-приложениями, и qtct)
     "matugen/templates/kdeglobals".text = ''
       [General]
@@ -189,7 +228,8 @@
       widgetStyle=Fusion
 
       [Icons]
-      Theme=Papirus-Dark
+      Theme=WhiteSur-dark
+
 
       [KDE]
       SingleClick=false
@@ -283,7 +323,7 @@
       color_scheme_path=${config.home.homeDirectory}/.config/kdeglobals
       custom_palette=true
       style=Fusion
-      icon_theme=Papirus-Dark
+      icon_theme=WhiteSur-dark
       standard_dialogs=default
 
       [Fonts]
@@ -296,7 +336,7 @@
       color_scheme_path=${config.home.homeDirectory}/.config/kdeglobals
       custom_palette=true
       style=Fusion
-      icon_theme=Papirus-Dark
+      icon_theme=WhiteSur-dark
       standard_dialogs=default
 
       [Fonts]
