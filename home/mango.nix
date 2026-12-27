@@ -15,33 +15,33 @@
       monitor_rule = "name:DP-1,width:1920,height:1080,refresh:165,x:0,y:0,scale:1";
 
       # ── Эстетика в стиле macOS (скругления, тени, отступы) ──
-      borderpx = 1;
-      border_radius = 12;
-      gappih = 10;
-      gappiv = 10;
-      gappoh = 14;
-      gappov = 14;
-      shadows = 1;
-      shadow_only_floating = 0;
-      shadows_size = 18;
-      shadows_blur = 25;
-      shadows_position_x = 0;
-      shadows_position_y = 6;
-      shadowscolor = "0x000000aa";
 
+      #лэйауты
+      circle_layout = "deck,grid,scroller,tile,dwindle";
+      #circle_kayout =
       # ── Курсор ──
       cursor_size = 24;
       cursor_theme = "GoogleDot-Black";
 
       animations = 1;
       layer_animations = 1;
+      blur = 1;
+      blur_layer = 1;
+      blur_optimized = 0;
+      border_radius = 10;
       xkb_rules_layout = "us,ru";
       xkb_rules_options = "grp:win_space_toggle";
       source_optional = "~/.config/mango/colors.conf";
+      mousebind = [
+        "SUPER,btn_left,moveresize,curmove"
+        "SUPER,btn_right,moveresize,curresize"
+      ];
       bind = [
         #модзи фодзи
         "SUPER,period,spawn,qs ipc call emoji toggle"
         "SUPER,v,spawn,qs ipc call clip toggle"
+        #layouts
+        "SUPER,n,switch_layout"
         # ── Основные и приложения ──
         "SUPER,r,reload_config"
         "SUPER,t,spawn,kitty"
@@ -69,7 +69,9 @@
         "SUPER+SHIFT,Right,exchange_client,right"
         "SUPER+SHIFT,Up,exchange_client,up"
         "SUPER+SHIFT,Down,exchange_client,down"
+	# Перемещение окна: Win + Левая кнопка мыши
 
+# Изменение размера окна: Win + Правая кнопка мыши
         # ── Состояние окна ──
         "SUPER,f,togglefullscreen"
         "SUPER+SHIFT,f,togglefakefullscreen"

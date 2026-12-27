@@ -56,6 +56,11 @@ dconf.settings."org/gnome/desktop/interface" = {
       input_path = '~/.config/matugen/templates/quickshell-colors.json'
       output_path = '~/.cache/quickshell/theme.json'
 
+      [templates.fastfetch]
+      input_path = '~/.config/matugen/templates/fastfetch-hook.sh'
+      output_path = '~/.cache/matugen/fastfetch-hook.sh'
+      post_hook = 'bash ~/.cache/matugen/fastfetch-hook.sh'
+
       [templates.rofi]
       input_path = '~/.config/matugen/templates/rofi-colors.rasi'
       output_path = '~/.config/rofi/colors.rasi'
@@ -69,7 +74,10 @@ dconf.settings."org/gnome/desktop/interface" = {
       output_path = '~/.config/gtk-4.0/colors.css'
       post_hook = 'nautilus -q || true'
 
-
+      [templates.kitty]
+      input_path = '~/.config/matugen/templates/kitty-colors.conf'
+      output_path = '~/.config/kitty/colors.conf'
+      post_hook = 'pkill -USR1 kitty || true'
       [templates.kdeglobals]
       input_path = '~/.config/matugen/templates/kdeglobals'
       output_path = '~/.config/kdeglobals'
@@ -92,6 +100,13 @@ dconf.settings."org/gnome/desktop/interface" = {
         "background": "{{colors.background.default.hex}}",
         "error": "{{colors.error.default.hex}}"
       }
+    '';
+    "matugen/templates/fastfetch-hook.sh".text = ''
+      #!/usr/bin/env bash
+      mkdir -p ~/.cache/fastfetch
+      magick -background none /run/current-system/sw/share/icons/hicolor/scalable/apps/nix-snowflake.svg \
+        -fill "{{colors.primary.default.hex}}" -colorize 100% \
+        ~/.cache/fastfetch/nix-logo.png
     '';
 
     "matugen/templates/rofi-colors.rasi".text = ''
@@ -342,6 +357,53 @@ dconf.settings."org/gnome/desktop/interface" = {
       [Fonts]
       general=Inter,11,-1,5,50,0,0,0,0,0
       fixed=JetBrainsMono Nerd Font,10,-1,5,50,0,0,0,0,0
+    '';
+    "matugen/templates/kitty-colors.conf".text = ''
+      background            {{colors.background.default.hex}}
+      foreground            {{colors.on_surface.default.hex}}
+      cursor                {{colors.on_surface.default.hex}}
+      selection_background  {{colors.secondary_container.default.hex}}
+      selection_foreground  {{colors.on_secondary_container.default.hex}}
+
+      color0                {{colors.surface_container_lowest.default.hex}}
+      color1                {{colors.error.default.hex}}
+      color2                {{colors.tertiary.default.hex}}
+      color3                {{colors.secondary.default.hex}}
+      color4                {{colors.primary.default.hex}}
+      color5                {{colors.tertiary_container.default.hex}}
+      color6                {{colors.secondary_container.default.hex}}
+      color7                {{colors.on_surface.default.hex}}
+      color8                {{colors.outline.default.hex}}
+      color9                {{colors.error.default.hex}}
+      color10               {{colors.tertiary.default.hex}}
+      color11               {{colors.secondary.default.hex}}
+      color12               {{colors.primary.default.hex}}
+      color13               {{colors.tertiary_container.default.hex}}
+      color14               {{colors.secondary_container.default.hex}}
+      color15               {{colors.on_surface_variant.default.hex}}
+
+      color255              {{colors.primary.default.hex}}
+      color254              {{colors.primary_container.default.hex}}
+      color253              {{colors.secondary.default.hex}}
+      color252              {{colors.secondary_container.default.hex}}
+      color251              {{colors.tertiary.default.hex}}
+      color250              {{colors.tertiary_container.default.hex}}
+      color249              {{colors.error.default.hex}}
+      color248              {{colors.error_container.default.hex}}
+
+      color232              {{colors.on_primary.default.hex}}
+      color233              {{colors.on_primary_container.default.hex}}
+      color234              {{colors.on_secondary.default.hex}}
+      color235              {{colors.on_secondary_container.default.hex}}
+      color236              {{colors.on_tertiary.default.hex}}
+      color237              {{colors.on_tertiary_container.default.hex}}
+      color238              {{colors.on_error.default.hex}}
+      color239              {{colors.on_error_container.default.hex}}
+      color240              {{colors.on_primary.default.hex}}
+
+      color243              {{colors.primary.default.hex}}
+      color244              {{colors.error.default.hex}}
+      color245              {{colors.outline_variant.default.hex}}
     '';
   };
 }

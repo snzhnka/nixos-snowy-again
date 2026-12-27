@@ -1,4 +1,4 @@
-// components/EmojiPicker.qml
+// components/EmojiPicker.qml — стиль как у rofi theme.rasi
 // IPC: qs ipc call emoji toggle | open | close
 // Требует: wtype, wl-clipboard, шрифт Noto Color Emoji
 import Quickshell
@@ -13,14 +13,16 @@ PanelWindow {
 
     property var theme: ({})
 
-    readonly property color cPrimary:   root.theme.primary   || "#a6e3a1"
-    readonly property color cOnPrimary: root.theme.onPrimary || "#000000"
-    readonly property color cSurface:   root.theme.surface   || "#161618"
-    readonly property color cOnSurface: root.theme.onSurface || "#f5f5f7"
-    readonly property color cOutline:   root.theme.outline   || "#2c2c2e"
-    readonly property color cMuted:     root.theme.muted     || "#98989d"
-
-    readonly property string uiFont: "Sans Serif"
+    // токены 1:1 из rofi theme.rasi / colors.rasi
+    readonly property color selBg:  root.theme.primary   || "#a6e3a1"
+    readonly property color selFg:  root.theme.onPrimary || "#000000"
+    readonly property color fg:     "#8e8e93"
+    readonly property color muted:  "#8e8e93"
+    readonly property color input:  "#0fffffff"
+    readonly property color hover:  "#0fffffff"
+    readonly property color cardBg: "#000000"
+    readonly property color err:    root.theme.error     || "#ff453a"
+    readonly property string uiFont:    "Inter"
     readonly property string emojiFont: "Noto Color Emoji"
 
     property bool opened: false
@@ -35,10 +37,6 @@ PanelWindow {
     focusable: true
 
     readonly property int cols: 8
-    readonly property real chrome: 186                      // шапка+поиск+чипы+футер+отступы
-    readonly property real cell: (440 - 28) / cols
-    readonly property int rows: Math.max(1, Math.ceil(filtered.length / cols))
-    readonly property real gridH: rows * cell
 
     readonly property var categories: [
         { id: "recent",  label: "Недавние",   icon: "🕘" },
@@ -297,6 +295,7 @@ PanelWindow {
     property string cat: "recent"
     property var filtered: []
     property string pending: ""
+    property bool confirmClear: false
 
     function rebuild() {
         const q = search.text.trim().toLowerCase()
@@ -305,13 +304,21 @@ PanelWindow {
             else if (cat === "all") pool = all
                 else pool = all.filter(e => e.cat === cat)
                     if (q.length)
-                        pool = pool.filter(e => e.n.toLowerCase().includes(q) || (e.k || "").toLowerCase().includes(q) || e.c === q)
+                        pool = pool.filter(e => e.n.toLowerCase().includes(q)
+                        || (e.k || "").toLowerCase().includes(q)
+                        || e.c === q)
                         filtered = pool
     }
 
     function addRecent(ch) {
         recent = [ch].concat(recent.filter(x => x !== ch)).slice(0, 48)
         recentFile.setText(JSON.stringify(recent))
+        if (cat === "recent") rebuild()
+    }
+
+    function clearRecent() {
+        recent = []
+        recentFile.setText("[]")
         if (cat === "recent") rebuild()
     }
 
@@ -341,6 +348,12 @@ PanelWindow {
         onTriggered: if (root.pending.length) Quickshell.execDetached(["wtype", root.pending])
     }
 
+    Timer {
+        id: clearGuard
+        interval: 2500
+        onTriggered: root.confirmClear = false
+    }
+
     IpcHandler {
         target: "emoji"
         function toggle() { root.opened = !root.opened }
@@ -352,6 +365,7 @@ PanelWindow {
         if (opened) {
             cat = recent.length ? "recent" : "all"
             search.text = ""
+            confirmClear = false
             rebuild()
             search.forceActiveFocus()
         }
@@ -365,87 +379,72 @@ PanelWindow {
         MouseArea { anchors.fill: parent; onClicked: root.opened = false }
     }
 
+    // window { } из theme.rasi
     Rectangle {
         id: card
         anchors.centerIn: parent
-        width: 440
-        height: Math.max(250, Math.min(520, root.chrome + root.gridH))
-        radius: 16
-        color: root.cSurface
+        width: 520
+        height: 500
+        radius: 22
+        color: root.cardBg
         border.width: 1
-        border.color: root.cOutline
+        border.color: root.cardBg
         opacity: root.opened ? 1 : 0
-        scale: root.opened ? 1 : 0.96
-        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        scale: root.opened ? 1 : 0.97
+        Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 10
+            anchors.margins: 12
+            spacing: 8
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-                Text {
-                    text: "Эмодзи"
-                    color: root.cOnSurface
-                    font.family: root.uiFont
-                    font.pixelSize: 16
-                    font.weight: Font.DemiBold
-                }
-                Text {
-                    text: root.filtered.length
-                    color: root.cMuted
-                    font.family: root.uiFont
-                    font.pixelSize: 12
-                }
-                Item { Layout.fillWidth: true }
-                Text {
-                    text: "Esc"
-                    color: root.cMuted
-                    font.family: root.uiFont
-                    font.pixelSize: 11
-                }
-            }
-
+            // inputbar { }
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 38
+                Layout.preferredHeight: 40
                 Rectangle {
                     anchors.fill: parent
-                    radius: 10
-                    color: "#000000"
-                    border.width: 1
-                    border.color: search.activeFocus ? root.cPrimary : root.cOutline
-                    Behavior on border.color { ColorAnimation { duration: 120 } }
+                    radius: 12
+                    color: root.input
                 }
                 Text {
+                    id: prompt
                     anchors.left: parent.left
-                    anchors.leftMargin: 12
+                    anchors.leftMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "🔍"
+                    text: "😀"
                     font.family: root.emojiFont
-                    font.pixelSize: 14
-                    opacity: 0.7
+                    font.pixelSize: 16
                 }
                 Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 36
+                    anchors.left: prompt.right
+                    anchors.leftMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: ":"
+                    color: root.muted
+                    font.family: root.uiFont
+                    font.pixelSize: 13
+                }
+                Text {
+                    anchors.left: prompt.right
+                    anchors.leftMargin: 18
                     anchors.verticalCenter: parent.verticalCenter
                     visible: search.text.length === 0
                     text: "Поиск: smile, сердце, coffee…"
-                    color: root.cMuted
+                    color: root.muted
                     font.family: root.uiFont
                     font.pixelSize: 13
                 }
                 TextField {
                     id: search
-                    anchors.fill: parent
-                    anchors.leftMargin: 36
-                    anchors.rightMargin: 12
-                    color: root.cOnSurface
+                    anchors.left: prompt.right
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    color: root.fg
                     font.family: root.uiFont
                     font.pixelSize: 13
                     background: null
@@ -456,33 +455,35 @@ PanelWindow {
                 }
             }
 
+            // категории — как sidebar { }
             Item {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 32
+                Layout.preferredHeight: 28
                 Flickable {
                     id: chipsFlick
                     anchors.fill: parent
                     contentWidth: chips.width
-                    contentHeight: 32
+                    contentHeight: 28
                     flickableDirection: Flickable.HorizontalFlick
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
                     ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AlwaysOff }
                     Row {
                         id: chips
-                        spacing: 6
+                        spacing: 4
                         Repeater {
                             model: root.categories
                             delegate: Rectangle {
                                 height: 28
-                                width: chipRow.width + 18
-                                radius: 14
-                                color: root.cat === modelData.id ? root.cPrimary : (chipHover.hovered ? root.cOutline : "#000000")
-                                Behavior on color { ColorAnimation { duration: 120 } }
+                                width: chipRow.width + 16
+                                radius: 10
+                                color: root.cat === modelData.id ? root.selBg
+                                : (chipHover.hovered ? root.hover : "transparent")
+                                Behavior on color { ColorAnimation { duration: 100 } }
                                 Row {
                                     id: chipRow
                                     anchors.centerIn: parent
-                                    spacing: 6
+                                    spacing: 5
                                     Text {
                                         text: modelData.icon
                                         font.family: root.emojiFont
@@ -491,7 +492,7 @@ PanelWindow {
                                     }
                                     Text {
                                         text: modelData.label
-                                        color: root.cat === modelData.id ? root.cOnPrimary : root.cOnSurface
+                                        color: root.cat === modelData.id ? root.selFg : root.muted
                                         font.family: root.uiFont
                                         font.pixelSize: 12
                                         font.weight: root.cat === modelData.id ? Font.DemiBold : Font.Medium
@@ -518,20 +519,24 @@ PanelWindow {
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
                         GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0) }
-                        GradientStop { position: 1; color: root.cSurface }
+                        GradientStop { position: 1; color: root.cardBg }
                     }
                 }
             }
 
+            // listview { } — сетка эмодзи
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                clip: true
 
                 Text {
                     anchors.centerIn: parent
                     visible: root.filtered.length === 0
-                    text: root.cat === "recent" && !search.text.length ? "Пока пусто — выбери эмодзи" : "Ничего не найдено"
-                    color: root.cMuted
+                    text: root.cat === "recent" && !search.text.length
+                    ? "Пока пусто — выбери эмодзи"
+                    : "Ничего не найдено"
+                    color: root.muted
                     font.family: root.uiFont
                     font.pixelSize: 13
                 }
@@ -544,36 +549,24 @@ PanelWindow {
                     cellWidth: width / root.cols
                     cellHeight: cellWidth
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar {
-                        id: vbar
-                        policy: ScrollBar.AsNeeded
-                        implicitWidth: 6
-                        contentItem: Rectangle {
-                            implicitWidth: 4
-                            radius: 2
-                            color: vbar.pressed ? root.cPrimary : root.cMuted
-                            opacity: vbar.pressed ? 0.9 : (vbar.hovered ? 0.55 : 0.28)
-                            Behavior on opacity { NumberAnimation { duration: 140 } }
-                        }
-                        background: Item {}
-                    }
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AlwaysOff }
+
                     delegate: Item {
                         width: grid.cellWidth
                         height: grid.cellHeight
                         Rectangle {
-                            anchors.centerIn: parent
-                            width: parent.width - 8
-                            height: parent.height - 8
+                            anchors.fill: parent
+                            anchors.margins: 4
                             radius: 10
-                            color: cellHover.hovered ? root.cOutline : "transparent"
-                            scale: cellArea.pressed ? 0.85 : (cellHover.hovered ? 1.06 : 1.0)
+                            color: cellHover.hovered ? root.hover : "transparent"
+                            scale: cellArea.pressed ? 0.9 : (cellHover.hovered ? 1.04 : 1.0)
                             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutBack } }
                             Behavior on color { ColorAnimation { duration: 100 } }
                             Text {
                                 anchors.centerIn: parent
                                 text: root.filtered[index] ? root.filtered[index].c : ""
                                 font.family: root.emojiFont
-                                font.pixelSize: 26
+                                font.pixelSize: 28
                             }
                             HoverHandler { id: cellHover }
                             MouseArea {
@@ -587,10 +580,72 @@ PanelWindow {
                 }
             }
 
+            // sidebar { } — счётчик + очистка недавних
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    text: root.filtered.length
+                    color: root.muted
+                    font.family: root.uiFont
+                    font.pixelSize: 11
+                }
+                Text {
+                    text: "/"
+                    color: root.muted
+                    font.family: root.uiFont
+                    font.pixelSize: 11
+                }
+                Text {
+                    text: root.cat === "recent" ? root.recent.length : root.all.length
+                    color: root.muted
+                    font.family: root.uiFont
+                    font.pixelSize: 11
+                }
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    visible: root.cat === "recent" && root.recent.length > 0
+                    Layout.preferredWidth: clearRow.width + 16
+                    Layout.preferredHeight: 26
+                    radius: 10
+                    color: root.confirmClear ? root.err
+                    : (clearHover.hovered ? root.selBg : "transparent")
+                    Behavior on color { ColorAnimation { duration: 100 } }
+                    Row {
+                        id: clearRow
+                        anchors.centerIn: parent
+                        spacing: 6
+                        Text {
+                            text: root.confirmClear ? "Точно?" : "Очистить"
+                            color: root.confirmClear ? "#ffffff"
+                            : (clearHover.hovered ? root.selFg : root.muted)
+                            font.family: root.uiFont
+                            font.pixelSize: 11
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+                    }
+                    HoverHandler { id: clearHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (root.confirmClear) {
+                                root.clearRecent()
+                                root.confirmClear = false
+                            } else {
+                                root.confirmClear = true
+                                clearGuard.restart()
+                            }
+                        }
+                    }
+                }
+            }
+
+            // message { }
             Text {
                 Layout.fillWidth: true
                 text: "Enter — вставить первый · клик — вставить + клипборд · Esc / клик мимо — закрыть"
-                color: root.cMuted
+                color: root.muted
                 font.family: root.uiFont
                 font.pixelSize: 11
                 elide: Text.ElideRight

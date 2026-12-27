@@ -25,7 +25,17 @@
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
+  #my atk shark oy net vxe r1 se+
+  #services.upower.enable = true;
+  #boot.kernelPatches = [
+#	{
+#		name = "enable-hid-pulsar";
+#		patch = null;
+#		extraConfig = ''
+#			HID_PULSAR y
+#		'';
+#	}
+ # ];
   # Enable networking
   networking.networkmanager.enable = true;
 
@@ -84,15 +94,10 @@
     enable = true;
     settings.default_session = {
       user = "greeter";
-      command = ''
-        ${pkgs.tuigreet}/bin/tuigreet \
-          --time --remember --remember-session --asterisks \
-          --greeting "snowflake" \
-          --theme "border=green;text=white;prompt=green;time=green;action=green;button=green;container=black;input=white" \
-          --cmd mango
-      '';
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --asterisks --greeting \"snowflake\" --theme \"border=green;text=white;prompt=green;time=green;action=green;button=green;container=black;input=white\" --cmd mango";
     };
   };
+
     systemd.services.greetd = {
     after = [ "plymouth-quit.service" ];
     wants = [ "plymouth-quit.service" ];
@@ -127,7 +132,6 @@
   #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
   #   wget
       kdePackages.kate
-      kitty
       helium
       git
       fastfetch
