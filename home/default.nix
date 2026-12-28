@@ -57,41 +57,46 @@
   };
 
   home.packages = with pkgs; [
-    # Matugen и обои
+    # matugen and wallpapers
     matugen
     imagemagick
     awww
     jq
     loupe
 
-    # Музыка
+    # music
     kew
 
-    # Терминал и лаунчеры
+    # tty, launchers and files
     kitty
     rofi
     nautilus
-
-    # Игры
+    file-roller
+    unzip
+    # games
     osu-lazer-bin
 
-    # Скриншоты и буфер
+    # screenshots and clipboard
     grim
     slurp
     wl-clipboard
     cliphist
     wtype
 
-    # Шрифты
+    # fonts
     nerd-fonts.jetbrains-mono
     inter
     noto-fonts-color-emoji
 
-    # Система и медиа
+    # media and system control
     brightnessctl
     playerctl
   ];
 
+  services.kdeconnect = {
+    enable = true;
+    indicator = true;
+    };
   systemd.user.services.cliphist = {
     Unit.Description = "Clipboard history (cliphist)";
     Service = {
@@ -106,5 +111,18 @@
     defaultApplications = {
       "inode/directory" = [ "org.kde.dolphin.desktop" ];
     };
+  };
+    xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+    #!!!LOCALIZE IT!!!
+    desktop = "${config.home.homeDirectory}/Рабочий стол";
+    documents = "${config.home.homeDirectory}/Документы";
+    download = "${config.home.homeDirectory}/Загрузки";
+    music = "${config.home.homeDirectory}/Музыка";
+    pictures = "${config.home.homeDirectory}/Изображения";
+    publicShare = "${config.home.homeDirectory}/Общедоступные";
+    templates = "${config.home.homeDirectory}/Шаблоны";
+    videos = "${config.home.homeDirectory}/Видео";
   };
 }

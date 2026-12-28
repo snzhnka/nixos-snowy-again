@@ -66,15 +66,14 @@
   #services.desktopManager.cosmic.enable = true;
   boot.plymouth = {
     enable = true;
-    theme = "bgrt";   # то, что ты хочешь
+    theme = "bgrt";
   };
 
-  # Early KMS: грузим NVIDIA в initrd, чтобы Plymouth сразу работал
-  # в нативном разрешении (без растягивания и мыла)
+  # Early KMS for non-stretched plymouth
   boot.initrd.kernelModules = [ "nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm" ];
   boot.extraModulePackages = [ config.boot.kernelPackages.nvidia_x11 ];
 
-  # Silent boot — меньше мусора и миганий на экране
+  # Silent boot
   boot.consoleLogLevel = 3;
   boot.kernelParams = [
     "quiet"
@@ -84,7 +83,7 @@
 
   # Greetd
   console = {
-    font = "ter-u16n";          # имя, а не store-путь — резолвится само
+    font = "ter-u16n";
     packages = [ pkgs.terminus_font ];
     earlySetup = true;
     keyMap = "us";

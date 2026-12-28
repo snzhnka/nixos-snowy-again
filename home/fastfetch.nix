@@ -1,7 +1,7 @@
 { config, ... }:
 
 let
-  # Иконки Nerd Fonts (через JSON-коды, чтобы не съедались при копировании)
+  # nerd fonts icons
   iNix    = builtins.fromJSON ''"\uf313"'';       # 
   iKernel = builtins.fromJSON ''"\uebc6"'';       # 
   iUptime = builtins.fromJSON ''"\uf017"'';       # 
@@ -27,14 +27,14 @@ in
         padding = {
           top = 2;
           left = 3;
-          right = 5; # Отступ между снежинкой и текстом
+          right = 5; # spacing between my snowflake and text
         };
       };
 
       display = {
         separator = "  ";
         color = {
-          keys = "blue";    # Подтягивает цвет primary из твоей палитры Kitty
+          keys = "blue";    # primary from kitty
           title = "blue";
         };
       };

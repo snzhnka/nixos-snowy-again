@@ -1,7 +1,6 @@
 { ... }:
 
 let
-  # Коды иконок Nerd Fonts v3 (не съедаются при копировании)
   iClock = builtins.fromJSON ''"\uf017"''; #    (таймер)
   iFolder = builtins.fromJSON ''"\udb80\ude4b"''; #    (папка)
   iBranch = builtins.fromJSON ''"\udb81\ude2c"''; #    (ветка git)

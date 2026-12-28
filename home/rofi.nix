@@ -162,6 +162,7 @@
         cursor:            text;
         spacing:           0;
         placeholder-color: Gray;
+        //!!!LOCALIZE IT!!!
         placeholder:       "Найдётся всё!";
     }
     prompt {

@@ -30,7 +30,7 @@
     kdePackages.kio-extras
     kdePackages.kdegraphics-thumbnailers
     kdePackages.ark
-    qt6Packages.qt6ct          # <-- вместо kdePackages.qt6ct-kde
+    qt6Packages.qt6ct
     adw-gtk3
     papirus-icon-theme
   ];
