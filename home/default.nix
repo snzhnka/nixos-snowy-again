@@ -3,6 +3,8 @@
 {
   imports = [
     inputs.mango.hmModules.mango
+    inputs.lazyvim.homeManagerModules.default
+    ./lazyvim.nix
     ./mango.nix
     ./quickshell.nix
     ./matugen.nix
@@ -19,6 +21,7 @@
 
   programs.home-manager.enable = true;
   programs.mpv.enable = true;
+  #programs.lazyvim.enable = true;
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
@@ -59,14 +62,17 @@
   home.packages = with pkgs; [
     # matugen and wallpapers
     matugen
-    imagemagick
     awww
     jq
     loupe
-
+    #Images and shi
+    gimp
+    imagemagick
+    papers
     # music
     kew
-
+    #programming
+    python3
     # tty, launchers and files
     kitty
     rofi

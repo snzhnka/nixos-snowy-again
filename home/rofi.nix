@@ -4,9 +4,11 @@
   programs.rofi = {
     enable = true;
     package = pkgs.rofi;
-    modes = [ "drun" "run" "window" "ssh" ];
-    font = "Inter 12";
-    terminal = "${pkgs.kitty}/bin/kitty";
+    settings = {
+        modes = [ "drun" "run" "window" "ssh" ];
+        terminal = "${pkgs.kitty}/bin/kitty";
+        font = "Inter 12";
+    };
     extraConfig = {
       show-icons = true;
       drun-display-format = "{name}";
